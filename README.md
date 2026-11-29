@@ -1,5 +1,7 @@
 # Freemote
 
+**[⬇ APK herunterladen (v1.0.0)](https://github.com/ms-star1/freemote/releases/download/v1.0.0/freemote-v1.0.0.apk)** · [alle Versionen](https://github.com/ms-star1/freemote/releases)
+
 TV-Fernbedienung fürs Handy über den eingebauten **Infrarot-Sender (IR-Blaster)**.
 Gemacht für Handys mit IR, z. B. Xiaomi, Redmi und POCO. Ohne Internet, ohne Werbung, ohne Konto.
 
