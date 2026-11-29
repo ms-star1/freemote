@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+
+    <!-- IR-Wellen -->
+    <path android:strokeColor="#FFFF6B6F" android:strokeWidth="3.2" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M47.5,36.5 A9,9 0 0,1 60.5,36.5" />
+    <path android:strokeColor="#99FF6B6F" android:strokeWidth="3.2" android:strokeLineCap="round" android:fillColor="#00000000"
+        android:pathData="M42.5,31 A16,16 0 0,1 65.5,31" />
+    <!-- Gehäuse -->
+    <path android:fillColor="#FFF3F5F9" android:pathData="M48,42 h12 a7,7 0 0,1 7,7 v28 a7,7 0 0,1 -7,7 h-12 a7,7 0 0,1 -7,-7 v-28 a7,7 0 0,1 7,-7z" />
+    <!-- Ein/Aus -->
+    <path android:fillColor="#FFE5484D" android:pathData="M54,46.5 m-3.2,0 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" />
+    <!-- Steuerkreuz -->
+    <path android:fillColor="#00000000" android:strokeColor="#FF2B4C9B" android:strokeWidth="2.4"
+        android:pathData="M54,60 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0" />
+    <path android:fillColor="#FF2B4C9B" android:pathData="M54,60 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+    <!-- Tasten -->
+    <path android:fillColor="#FF8D97A8" android:pathData="M46.5,72.5h4v3h-4z M52,72.5h4v3h-4z M57.5,72.5h4v3h-4z M46.5,77.5h4v3h-4z M52,77.5h4v3h-4z M57.5,77.5h4v3h-4z" />
+</vector>
