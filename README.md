@@ -39,6 +39,7 @@ Gemacht für Handys mit IR, z. B. Xiaomi, Redmi und POCO. Ohne Internet, ohne We
 - Handys ohne IR-Sender (z. B. aktuelle Samsung-Galaxy) zeigen einen Hinweis. Die App läuft dort, sendet aber nichts.
 
 ## Quellen und Lizenzen
+- Freemote selbst: [MIT-Lizenz](LICENSE).
 - IR-Codes: [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), **CC0 1.0** (gemeinfrei).
 - Symbole: Material Icons (Apache 2.0).
 - Markennamen gehören ihren Inhabern. Freemote ist mit keinem Hersteller verbunden.
