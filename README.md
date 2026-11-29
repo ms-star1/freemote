@@ -1,51 +1,53 @@
 # Freemote
 
-**[⬇ APK herunterladen (v1.0.0)](https://github.com/ms-star1/freemote/releases/download/v1.0.0/freemote-v1.0.0.apk)** · [alle Versionen](https://github.com/ms-star1/freemote/releases)
+🇬🇧 **English** · [🇩🇪 Deutsch](README.de.md)
 
-TV-Fernbedienung fürs Handy über den eingebauten **Infrarot-Sender (IR-Blaster)**.
-Gemacht für Handys mit IR, z. B. Xiaomi, Redmi und POCO. Ohne Internet, ohne Werbung, ohne Konto.
+**[⬇ Download APK (v1.1.0)](https://github.com/ms-star1/freemote/releases/download/v1.1.0/freemote-v1.1.0.apk)** · [all releases](https://github.com/ms-star1/freemote/releases)
+
+A TV remote for Android phones with a built-in **infrared emitter (IR blaster)**, such as Xiaomi, Redmi and POCO.
+No internet, no ads, no account. The app is available in English and German and follows your phone's language.
 
 <p>
-  <img src="docs/remote.png" width="260" alt="Fernbedienung">
-  <img src="docs/wizard_test.png" width="260" alt="Geräte-Assistent">
-  <img src="docs/wizard_brand.png" width="260" alt="Markenwahl">
+  <img src="docs/remote.png" width="260" alt="Remote">
+  <img src="docs/wizard_test.png" width="260" alt="Setup wizard">
+  <img src="docs/wizard_brand.png" width="260" alt="Brand selection">
 </p>
 
-## Funktionen
-- **8 TV-Marken:** Samsung, LG, Sony, Philips, Panasonic, TCL, Hisense und Grundig, mit 29 Code-Sätzen aus 193 echten Fernbedienungen.
-  Samsung: Satz 1 = klassische Belegung (37 Fernbedienungen), Satz 2 = neuere Smart-TVs (11).
-- **Geräte-Assistent:** Marke wählen und die Code-Sätze mit Testtasten (Ein/Aus, Lauter, Stumm) durchprobieren.
-  Bei der **automatischen Suche** wird alle 3 s „Ein/Aus“ gesendet, bis du auf Stopp tippst.
-- **Mehrere Geräte** speichern (z. B. Wohnzimmer, Schlafzimmer), oben umschalten, umbenennen, Code-Satz ändern, löschen.
-- **Volle Fernbedienung:** Ein/Aus, Quelle, Home, Menü, Steuerkreuz mit OK, Info, Optionen, Zurück, Beenden,
-  Lautstärke, Kanal, Stumm, Guide, Senderliste. Dazu drei Register: Ziffern, Medien (Spulen, Play, Pause, Stopp, Farbtasten, Untertitel, Teletext)
-  und Apps (Netflix, YouTube, Prime Video). Tasten, die der Code-Satz nicht kennt, sind abgeblendet.
-- **Vibration** bei jedem Tastendruck, **Gedrückthalten** wiederholt Lautstärke, Kanal, Pfeile und Spulen.
-- Rote Sende-Lampe oben leuchtet bei jedem gesendeten Signal.
+## Features
+- **8 TV brands:** Samsung, LG, Sony, Philips, Panasonic, TCL, Hisense and Grundig, with 29 code sets built from 193 real remotes.
+  Samsung: set 1 is the classic layout (37 remotes), set 2 covers newer smart TVs (11).
+- **Setup wizard:** pick the brand and try the code sets with test buttons (Power, Louder, Mute).
+  The **automatic search** sends “Power” every 3 seconds until you tap Stop.
+- **Multiple devices** (e.g. living room, bedroom): switch at the top, rename, change the code set, delete.
+- **Full remote:** power, source, home, menu, D-pad with OK, info, options, back, exit, volume, channel, mute, guide, channel list.
+  Three tabs below: numbers, media (rewind, play, pause, stop, fast forward, colour keys, subtitles, teletext)
+  and apps (Netflix, YouTube, Prime Video). Buttons the code set does not know are dimmed.
+- **Vibration** on every press. **Holding** a button repeats volume, channel, arrows and seeking.
+- A red indicator at the top lights up whenever a signal is sent.
 
-## Technik
-- Kotlin, Jetpack Compose, Material 3, minSdk 26 (Android 8). Berechtigungen: `TRANSMIT_IR`, `VIBRATE`.
-- `Ir.kt` erzeugt die Pulsfolgen selbst. Protokolle: Samsung32, NEC, NECext, Kaseikyo (Panasonic), Sony SIRC 12/15/20,
-  Philips RC5/RC5X und RC6 (mit Toggle-Bit), RCA. Dazu Rohsignale (vor allem Grundig).
-- Unit-Tests prüfen die Encoder gegen bekannte Codes (Samsung `E0E040BF`, LG `20DF10EF`, Panasonic `02 20 80 00 3D BD`, Sony-Rahmen à 45 ms)
-  und senden jeden eingebauten Code einmal durch den Encoder.
-- Code-Daten: `app/src/main/assets/codes.txt`, erzeugt mit
+## How it works
+- Kotlin, Jetpack Compose, Material 3, minSdk 26 (Android 8). Permissions: `TRANSMIT_IR`, `VIBRATE`.
+- `Ir.kt` builds the pulse patterns itself. Protocols: Samsung32, NEC, NECext, Kaseikyo (Panasonic), Sony SIRC 12/15/20,
+  Philips RC5/RC5X and RC6 (with toggle bit), RCA, plus raw signals (mostly Grundig).
+- Unit tests check the encoders against known codes (Samsung `E0E040BF`, LG `20DF10EF`, Panasonic `02 20 80 00 3D BD`, Sony frames of 45 ms)
+  and run every built-in code through the encoder.
+- Strings live in `res/values/strings.xml` (English, default) and `res/values-de/strings.xml` (German). On Android 13+ the language can be chosen per app.
+- Code data: `app/src/main/assets/codes.txt`, generated with
   `tools/fetch_irdb.sh /tmp/irdb && python3 tools/gen_codes.py /tmp/irdb`.
-  Fernbedienungen mit gleichem Ein/Aus-Signal bilden einen Code-Satz. Pro Taste gilt das Signal, das die meisten dieser Fernbedienungen nutzen.
+  Remotes that share the same power signal form one code set. For each button, the signal used by most of those remotes wins.
 
-## Grenzen
-- Handy-IR-Sender können nur **senden**, nicht empfangen. Eine vorhandene Fernbedienung einlernen geht deshalb nicht.
-- Getestet mit Unit-Tests und gerenderter Oberfläche, **nicht auf einem echten Handy mit einem echten TV**.
-- Handys ohne IR-Sender (z. B. aktuelle Samsung-Galaxy) zeigen einen Hinweis. Die App läuft dort, sendet aber nichts.
+## Limitations
+- Phone IR emitters can only **send**, not receive, so learning codes from an existing remote is not possible.
+- Tested with unit tests and rendered screens, **not yet on a real phone with a real TV**.
+- Phones without an IR emitter (e.g. current Samsung Galaxy models) show a notice. The app runs there but sends nothing.
 
-## Quellen und Lizenzen
-- Freemote selbst: [MIT-Lizenz](LICENSE).
-- IR-Codes: [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), **CC0 1.0** (gemeinfrei).
-- Symbole: Material Icons (Apache 2.0).
-- Markennamen gehören ihren Inhabern. Freemote ist mit keinem Hersteller verbunden.
+## Credits and licences
+- Freemote: [MIT License](LICENSE).
+- IR codes: [Flipper-IRDB](https://github.com/Lucaslhm/Flipper-IRDB), **CC0 1.0** (public domain).
+- Icons: Material Icons (Apache 2.0).
+- Brand names belong to their owners. Freemote is not affiliated with any manufacturer.
 
-## Bauen
+## Building
 ```
 ./gradlew --no-daemon testDebugUnitTest lintRelease assembleRelease
-~/.local/bin/build-and-push.sh vX.Y.Z "Notiz"   # signieren, pushen, Release mit APK
 ```

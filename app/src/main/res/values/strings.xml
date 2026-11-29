@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Freemote</string>
+
+    <!-- Tasten (TalkBack und Beschriftung) -->
+    <string name="key_power">Power</string>
+    <string name="key_vol_up">Volume up</string>
+    <string name="key_vol_down">Volume down</string>
+    <string name="key_mute">Mute</string>
+    <string name="key_ch_up">Channel up</string>
+    <string name="key_ch_down">Channel down</string>
+    <string name="key_up">Up</string>
+    <string name="key_down">Down</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="key_ok">OK</string>
+    <string name="key_back">Back</string>
+    <string name="key_exit">Exit</string>
+    <string name="key_home">Home</string>
+    <string name="key_menu">Menu</string>
+    <string name="key_tools">Options</string>
+    <string name="key_info">Info</string>
+    <string name="key_guide">TV guide</string>
+    <string name="key_source">Source</string>
+    <string name="key_list">Channel list</string>
+    <string name="key_pre_ch">Previous channel</string>
+    <string name="key_text">Teletext</string>
+    <string name="key_subtitle">Subtitles</string>
+    <string name="key_play">Play</string>
+    <string name="key_pause">Pause</string>
+    <string name="key_play_pause">Play/Pause</string>
+    <string name="key_stop">Stop</string>
+    <string name="key_rew">Rewind</string>
+    <string name="key_ff">Fast forward</string>
+    <string name="key_red">Red</string>
+    <string name="key_green">Green</string>
+    <string name="key_yellow">Yellow</string>
+    <string name="key_blue">Blue</string>
+    <string name="key_netflix" translatable="false">Netflix</string>
+    <string name="key_youtube" translatable="false">YouTube</string>
+    <string name="key_prime" translatable="false">Prime Video</string>
+
+    <!-- Kurze Beschriftungen auf der Fernbedienung -->
+    <string name="lbl_power">Power</string>
+    <string name="lbl_source">Source</string>
+    <string name="lbl_home">Home</string>
+    <string name="lbl_menu">Menu</string>
+    <string name="lbl_info">Info</string>
+    <string name="lbl_options">Options</string>
+    <string name="lbl_back">Back</string>
+    <string name="lbl_exit">Exit</string>
+    <string name="lbl_vol">VOL</string>
+    <string name="lbl_ch">CH</string>
+    <string name="lbl_mute">Mute</string>
+    <string name="lbl_guide">Guide</string>
+    <string name="lbl_list">List</string>
+    <string name="lbl_text">Text</string>
+    <string name="lbl_subtitles">Subtitles</string>
+    <string name="lbl_teletext">Teletext</string>
+    <string name="lbl_vol_up">Louder</string>
+    <string name="tab_digits">Numbers</string>
+    <string name="tab_media">Media</string>
+    <string name="tab_apps">Apps</string>
+    <string name="no_app_keys">This code set has no app buttons.</string>
+
+    <!-- Fernbedienung oben -->
+    <string name="switch_device">Switch device</string>
+    <string name="brand_set">%1$s · Code set %2$d</string>
+    <string name="brand_set_short">%1$s · Set %2$d</string>
+    <string name="add_device">Add device</string>
+    <string name="manage_devices">Manage devices</string>
+    <string name="settings">Settings</string>
+    <string name="ir_ready">IR emitter ready</string>
+    <string name="ir_missing">No IR emitter</string>
+    <string name="no_ir_banner">This phone has no IR emitter. The buttons respond but nothing is sent.</string>
+
+    <!-- Assistent -->
+    <string name="change_code_set">Change code set</string>
+    <string name="almost_done">Almost done</string>
+    <string name="welcome_title">Welcome to Freemote</string>
+    <string name="welcome_text">Your phone becomes a TV remote. First, let\'s set up your TV.</string>
+    <string name="which_brand">What brand is your TV?</string>
+    <plurals name="n_code_sets">
+        <item quantity="one">%d code set</item>
+        <item quantity="other">%d code sets</item>
+    </plurals>
+    <plurals name="n_remotes">
+        <item quantity="one">%d remote</item>
+        <item quantity="other">%d remotes</item>
+    </plurals>
+    <string name="set_x_of_y">Code set %1$d of %2$d</string>
+    <string name="set_short_x_of_y">Set %1$d of %2$d</string>
+    <string name="set_n">Code set %d</string>
+    <plurals name="set_fits">
+        <item quantity="one">From one remote</item>
+        <item quantity="other">Matches %d remotes</item>
+    </plurals>
+    <string name="set_examples">, e.g. %s</string>
+    <plurals name="n_keys">
+        <item quantity="one">%d button</item>
+        <item quantity="other">%d buttons</item>
+    </plurals>
+    <string name="test_hint">Point your phone at the TV and tap a test button.</string>
+    <string name="test_hint_stopped">The search stopped at this set. Turn the TV back on and check with a test button.</string>
+    <string name="test_tip">Tip: test with “Louder” or “Mute” so the TV stays on.</string>
+    <string name="did_tv_react">Did the TV respond?</string>
+    <string name="no_next">No, next</string>
+    <string name="no">No</string>
+    <string name="yes_works">Yes, works</string>
+    <string name="auto_search">Search automatically</string>
+    <string name="auto_title">Automatic search</string>
+    <string name="auto_text">Freemote sends “Power” with each code set. Tap Stop as soon as the TV turns off or on.</string>
+    <string name="auto_stop">Stop – the TV responded</string>
+    <string name="failed_title">No code set worked</string>
+    <string name="tip_1">The IR emitter is usually on the top edge of the phone. Point that edge at the TV.</string>
+    <string name="tip_2">Stay within 4 metres with a clear line of sight (the receiver is usually at the bottom centre of the TV).</string>
+    <string name="tip_3">Some TVs only respond to “Power” in standby. Then test with “Louder” while the TV is on.</string>
+    <string name="tip_4">Does the TV show a different brand than its remote? Then try the other brand.</string>
+    <string name="retry">Start over</string>
+    <string name="other_brand">Choose another brand</string>
+    <string name="found">Found it!</string>
+    <string name="found_detail">%1$s, code set %2$d · %3$s</string>
+    <string name="name_hint">Name, e.g. Living room</string>
+    <string name="apply">Apply</string>
+    <string name="open_remote">Open remote</string>
+
+    <!-- Geräte -->
+    <string name="devices">Devices</string>
+    <string name="rename">Rename</string>
+    <string name="name">Name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_title">Delete “%s”?</string>
+    <string name="delete_text">The device will be removed from the list. You can set it up again at any time.</string>
+    <string name="delete">Delete</string>
+    <string name="active">Active</string>
+    <string name="more">More</string>
+    <string name="back">Back</string>
+
+    <!-- Einstellungen -->
+    <string name="section_controls">Controls</string>
+    <string name="vibration">Vibration</string>
+    <string name="vibration_sub">Short feedback on every button press</string>
+    <string name="hold_repeat">Hold to repeat</string>
+    <string name="hold_repeat_sub">Volume, channel and arrows repeat while held</string>
+    <string name="section_ir">IR emitter</string>
+    <string name="ir_present">Available</string>
+    <string name="ir_absent">Not available</string>
+    <string name="ir_freq_unknown">Frequencies unknown</string>
+    <string name="ir_absent_sub">This phone has no infrared emitter. Freemote needs a phone with IR, e.g. Xiaomi, Redmi or POCO.</string>
+    <string name="section_about">About Freemote</string>
+    <string name="version">Version %s</string>
+    <string name="about_text">TV remote using your phone\'s IR blaster. No internet, no ads, no account.</string>
+    <string name="ir_codes">IR codes</string>
+    <string name="ir_codes_text">From Flipper-IRDB (Lucaslhm/Flipper-IRDB), public domain (CC0). Thanks to everyone who recorded their remotes.</string>
+    <string name="brands">Brands</string>
+    <string name="brands_text">Samsung, LG, Sony, Philips, Panasonic, TCL, Hisense and Grundig are trademarks of their owners. Freemote is not affiliated with any manufacturer.</string>
+</resources>

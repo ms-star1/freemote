@@ -1,5 +1,7 @@
 package ch.msstar.freemote
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -113,8 +115,8 @@ fun WizardScreen(
     Column(Modifier.fillMaxSize().background(C.bg)) {
         TopBar(
             title = when (step) {
-                Step.Brand -> if (editing != null) "Code-Satz ändern" else "Gerät hinzufügen"
-                Step.Name -> "Fast fertig"
+                Step.Brand -> stringResource(if (editing != null) R.string.change_code_set else R.string.add_device)
+                Step.Name -> stringResource(R.string.almost_done)
                 else -> brand?.name ?: ""
             },
             onBack = back,
@@ -165,13 +167,13 @@ private fun BrandStep(store: Store, firstRun: Boolean, onPick: (Brand) -> Unit) 
         item(span = { GridItemSpan(2) }) {
             Column(Modifier.padding(bottom = 12.dp)) {
                 if (firstRun) {
-                    Text("Willkommen bei Freemote", style = MaterialTheme.typography.headlineMedium)
+                    Text(stringResource(R.string.welcome_title), style = MaterialTheme.typography.headlineMedium)
                     Spacer(Modifier.height(8.dp))
-                    Text("Dein Handy wird zur TV-Fernbedienung. Zuerst richten wir deinen Fernseher ein.",
+                    Text(stringResource(R.string.welcome_text),
                         style = MaterialTheme.typography.bodyLarge, color = C.muted)
                     Spacer(Modifier.height(24.dp))
                 }
-                Text("Welche Marke hat dein TV?", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.which_brand), style = MaterialTheme.typography.titleLarge)
             }
         }
         items(store.brands, key = { it.id }) { b ->
@@ -184,7 +186,8 @@ private fun BrandStep(store: Store, firstRun: Boolean, onPick: (Brand) -> Unit) 
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
                     Text(b.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp)
                     Text(
-                        "${b.sets.size} Code-${if (b.sets.size == 1) "Satz" else "Sätze"}\n${b.sets.sumOf { it.remoteCount }} Fernbedienungen",
+                        pluralStringResource(R.plurals.n_code_sets, b.sets.size, b.sets.size) + "\n" +
+                            b.sets.sumOf { it.remoteCount }.let { pluralStringResource(R.plurals.n_remotes, it, it) },
                         style = MaterialTheme.typography.bodySmall, color = C.muted,
                     )
                 }
@@ -206,54 +209,54 @@ private fun TestStep(
     ) {
         SetDots(brand.sets.size, index, onPick)
         Spacer(Modifier.height(16.dp))
-        Text("Code-Satz ${index + 1} von ${brand.sets.size}", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.set_x_of_y, index + 1, brand.sets.size), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(6.dp))
         Text(setDescription(set), style = MaterialTheme.typography.bodyMedium, color = C.muted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(20.dp))
         Beam(ctl.sendCount)
         Spacer(Modifier.height(20.dp))
         Text(
-            if (autoStopped) "Die Suche hat bei diesem Satz angehalten. Schalte den TV wieder ein und prüfe mit einer Testtaste."
-            else "Richte das Handy auf den Fernseher und tippe eine Testtaste.",
+            stringResource(if (autoStopped) R.string.test_hint_stopped else R.string.test_hint),
             style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TestKey(Key.POWER, Icons.Rounded.PowerSettingsNew, "Ein/Aus", set, ctl, C.power) { tested = true }
-            TestKey(Key.VOL_UP, Icons.AutoMirrored.Rounded.VolumeUp, "Lauter", set, ctl) { tested = true }
-            TestKey(Key.MUTE, Icons.AutoMirrored.Rounded.VolumeOff, "Stumm", set, ctl) { tested = true }
+            TestKey(Key.POWER, Icons.Rounded.PowerSettingsNew, stringResource(R.string.lbl_power), set, ctl, C.power) { tested = true }
+            TestKey(Key.VOL_UP, Icons.AutoMirrored.Rounded.VolumeUp, stringResource(R.string.lbl_vol_up), set, ctl) { tested = true }
+            TestKey(Key.MUTE, Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.lbl_mute), set, ctl) { tested = true }
         }
         Spacer(Modifier.height(10.dp))
-        Text("Tipp: «Lauter» oder «Stumm» testen, dann bleibt der TV an.",
+        Text(stringResource(R.string.test_tip),
             style = MaterialTheme.typography.bodySmall, color = C.muted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(28.dp))
-        Text("Hat der Fernseher reagiert?", style = MaterialTheme.typography.titleMedium,
+        Text(stringResource(R.string.did_tv_react), style = MaterialTheme.typography.titleMedium,
             color = if (tested || autoStopped) C.text else C.muted)
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(onClick = onNo, modifier = Modifier.weight(1f).height(52.dp)) {
                 Icon(Icons.Rounded.Close, null); Spacer(Modifier.width(8.dp))
-                Text(if (index + 1 < brand.sets.size) "Nein, nächster" else "Nein")
+                Text(stringResource(if (index + 1 < brand.sets.size) R.string.no_next else R.string.no))
             }
             Button(onClick = onYes, enabled = tested || autoStopped, modifier = Modifier.weight(1f).height(52.dp)) {
-                Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp)); Text("Ja, passt")
+                Icon(Icons.Rounded.Check, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.yes_works))
             }
         }
         if (brand.sets.size > 1) {
             Spacer(Modifier.height(16.dp))
             TextButton(onClick = onAuto) {
-                Icon(Icons.Rounded.AutoMode, null); Spacer(Modifier.width(8.dp)); Text("Automatisch suchen")
+                Icon(Icons.Rounded.AutoMode, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.auto_search))
             }
         }
         Spacer(Modifier.height(24.dp))
     }
 }
 
+@Composable
 private fun setDescription(set: CodeSet): String {
     val n = set.remoteCount
-    val base = if (n == 1) "Von einer Fernbedienung" else "Passt zu $n Fernbedienungen"
-    val ex = if (set.models.isEmpty()) "" else ", z. B. ${set.models.take(2).joinToString()}"
-    return "$base$ex · ${set.keys.size} Tasten"
+    val base = pluralStringResource(R.plurals.set_fits, n, n)
+    val ex = if (set.models.isEmpty()) "" else stringResource(R.string.set_examples, set.models.take(2).joinToString())
+    return "$base$ex · " + pluralStringResource(R.plurals.n_keys, set.keys.size, set.keys.size)
 }
 
 @Composable
@@ -264,7 +267,7 @@ private fun SetDots(count: Int, index: Int, onPick: (Int) -> Unit) {
             Box(
                 Modifier.size(if (active) 28.dp else 10.dp, 10.dp).clip(CircleShape)
                     .background(if (active) C.accent else if (i < index) C.muted else C.key)
-                    .semanticsButton("Code-Satz ${i + 1}", selected = active) { onPick(i) },
+                    .semanticsButton(stringResource(R.string.set_n, i + 1), selected = active) { onPick(i) },
             )
         }
     }
@@ -345,14 +348,14 @@ private fun AutoStep(brand: Brand, start: Int, ctl: RemoteController, onStop: (I
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Automatische Suche", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.auto_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
-        Text("Freemote sendet «Ein/Aus» mit jedem Code-Satz. Tippe auf Stopp, sobald der Fernseher aus- oder angeht.",
+        Text(stringResource(R.string.auto_text),
             style = MaterialTheme.typography.bodyLarge, color = C.muted, textAlign = TextAlign.Center)
         Spacer(Modifier.height(28.dp))
         Beam(ctl.sendCount, active = true)
         Spacer(Modifier.height(28.dp))
-        Text("Satz ${current + 1} von $count", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.set_short_x_of_y, current + 1, count), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
         LinearProgressIndicator(
             progress = { (current + progress) / count },
@@ -365,7 +368,7 @@ private fun AutoStep(brand: Brand, start: Int, ctl: RemoteController, onStop: (I
             colors = ButtonDefaults.buttonColors(containerColor = C.power),
             modifier = Modifier.fillMaxWidth().height(64.dp),
             shape = RoundedCornerShape(20.dp),
-        ) { Text("Stopp – der TV hat reagiert", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text(stringResource(R.string.auto_stop), fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -376,14 +379,9 @@ private fun FailedStep(onRetry: () -> Unit, onOtherBrand: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
     ) {
         Spacer(Modifier.height(12.dp))
-        Text("Kein Code-Satz hat reagiert", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.failed_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(16.dp))
-        listOf(
-            "Der IR-Sender sitzt meist oben am Handy. Halte diese Kante Richtung TV.",
-            "Abstand unter 4 Meter, freie Sicht auf den TV (Empfänger meist unten in der Mitte).",
-            "Manche TVs reagieren im Standby nur auf «Ein/Aus». Teste dann bei eingeschaltetem TV mit «Lauter».",
-            "Steht die Marke anders auf dem TV als auf der Fernbedienung? Dann die andere Marke probieren.",
-        ).forEach { tip ->
+        listOf(R.string.tip_1, R.string.tip_2, R.string.tip_3, R.string.tip_4).map { stringResource(it) }.forEach { tip ->
             Row(Modifier.padding(vertical = 6.dp)) {
                 Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(C.accent))
                 Spacer(Modifier.width(12.dp))
@@ -391,9 +389,9 @@ private fun FailedStep(onRetry: () -> Unit, onOtherBrand: () -> Unit) {
             }
         }
         Spacer(Modifier.height(28.dp))
-        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Nochmals von vorne") }
+        Button(onClick = onRetry, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.retry)) }
         Spacer(Modifier.height(12.dp))
-        OutlinedButton(onClick = onOtherBrand, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Andere Marke wählen") }
+        OutlinedButton(onClick = onOtherBrand, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text(stringResource(R.string.other_brand)) }
     }
 }
 
@@ -406,20 +404,20 @@ private fun NameStep(initial: String, set: CodeSet, isEdit: Boolean, onSave: (St
             Icon(Icons.Rounded.Check, null, tint = C.green, modifier = Modifier.size(34.dp))
         }
         Spacer(Modifier.height(16.dp))
-        Text("Gefunden!", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.found), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(6.dp))
-        Text("${set.brand.name}, Code-Satz ${set.number} · ${set.keys.size} Tasten", style = MaterialTheme.typography.bodyLarge, color = C.muted)
+        Text(stringResource(R.string.found_detail, set.brand.name, set.number, pluralStringResource(R.plurals.n_keys, set.keys.size, set.keys.size)), style = MaterialTheme.typography.bodyLarge, color = C.muted)
         Spacer(Modifier.height(28.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it.take(40) },
-            label = { Text("Name, z. B. Wohnzimmer") }, singleLine = true,
+            label = { Text(stringResource(R.string.name_hint)) }, singleLine = true,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onSave(name) }),
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(24.dp))
         Button(onClick = { onSave(name) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text(if (isEdit) "Übernehmen" else "Fernbedienung öffnen")
+            Text(stringResource(if (isEdit) R.string.apply else R.string.open_remote))
         }
     }
 }

@@ -15,8 +15,8 @@ android {
         applicationId = "ch.msstar.freemote"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     buildTypes {
@@ -30,6 +30,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Sprachwahl pro App in den Android-Einstellungen (ab Android 13), aus values-*/ erzeugt
+    androidResources {
+        generateLocaleConfig = true
     }
 
     buildFeatures {

@@ -1,5 +1,6 @@
 package ch.msstar.freemote
 
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +77,7 @@ fun TopBar(title: String, onBack: (() -> Unit)?, actions: @Composable () -> Unit
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Zurück") }
+            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
         } else Spacer(Modifier.width(16.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f),
             maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -90,7 +91,7 @@ fun DevicesScreen(store: Store, onBack: () -> Unit, onAdd: () -> Unit, onChangeS
     var delete by remember { mutableStateOf<Device?>(null) }
     Box(Modifier.fillMaxSize().background(C.bg)) {
         Column {
-            TopBar("Geräte", onBack)
+            TopBar(stringResource(R.string.devices), onBack)
             LazyColumn(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -104,7 +105,7 @@ fun DevicesScreen(store: Store, onBack: () -> Unit, onAdd: () -> Unit, onChangeS
         ExtendedFloatingActionButton(
             onClick = onAdd,
             icon = { Icon(Icons.Rounded.Add, null) },
-            text = { Text("Gerät hinzufügen") },
+            text = { Text(stringResource(R.string.add_device)) },
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
         )
     }
@@ -112,25 +113,25 @@ fun DevicesScreen(store: Store, onBack: () -> Unit, onAdd: () -> Unit, onChangeS
         var name by remember(d.id) { mutableStateOf(d.name) }
         AlertDialog(
             onDismissRequest = { rename = null },
-            title = { Text("Umbenennen") },
-            text = { OutlinedTextField(name, { name = it.take(40) }, singleLine = true, label = { Text("Name") }) },
-            confirmButton = { TextButton(onClick = { store.update(d.id, name = name); rename = null }) { Text("Speichern") } },
-            dismissButton = { TextButton(onClick = { rename = null }) { Text("Abbrechen") } },
+            title = { Text(stringResource(R.string.rename)) },
+            text = { OutlinedTextField(name, { name = it.take(40) }, singleLine = true, label = { Text(stringResource(R.string.name)) }) },
+            confirmButton = { TextButton(onClick = { store.update(d.id, name = name); rename = null }) { Text(stringResource(R.string.save)) } },
+            dismissButton = { TextButton(onClick = { rename = null }) { Text(stringResource(R.string.cancel)) } },
             containerColor = C.panel,
         )
     }
     delete?.let { d ->
         AlertDialog(
             onDismissRequest = { delete = null },
-            title = { Text("«${d.name}» löschen?") },
-            text = { Text("Das Gerät verschwindet aus der Liste. Du kannst es jederzeit neu einrichten.") },
+            title = { Text(stringResource(R.string.delete_title, d.name)) },
+            text = { Text(stringResource(R.string.delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     store.delete(d.id); delete = null
                     if (store.devices.isEmpty()) onAdd()
-                }) { Text("Löschen", color = C.power) }
+                }) { Text(stringResource(R.string.delete), color = C.power) }
             },
-            dismissButton = { TextButton(onClick = { delete = null }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { delete = null }) { Text(stringResource(R.string.cancel)) } },
             containerColor = C.panel,
         )
     }
@@ -154,17 +155,17 @@ private fun DeviceCard(store: Store, d: Device, onRename: () -> Unit, onChangeSe
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("${set.brand.name} · Code-Satz ${set.number}", style = MaterialTheme.typography.bodySmall, color = C.muted)
+                Text(stringResource(R.string.brand_set, set.brand.name, set.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
             }
-            if (selected) Icon(Icons.Rounded.CheckCircle, "Aktiv", tint = C.accent)
+            if (selected) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.active), tint = C.accent)
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, "Mehr", tint = C.muted) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.more), tint = C.muted) }
                 DropdownMenu(menu, { menu = false }, containerColor = C.panel) {
-                    DropdownMenuItem(text = { Text("Umbenennen") }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text("Code-Satz ändern") }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.change_code_set)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         onClick = { menu = false; onChangeSet() })
-                    DropdownMenuItem(text = { Text("Löschen", color = C.power) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = C.power) },
+                    DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = C.power) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = C.power) },
                         onClick = { menu = false; onDelete() })
                 }
             }
@@ -176,23 +177,23 @@ private fun DeviceCard(store: Store, d: Device, onRename: () -> Unit, onChangeSe
 fun SettingsScreen(store: Store, tx: Transmitter, onBack: () -> Unit) {
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().background(C.bg)) {
-        TopBar("Einstellungen", onBack)
+        TopBar(stringResource(R.string.settings), onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding()) {
-            Section("Bedienung")
-            SwitchRow(Icons.Rounded.Vibration, "Vibration", "Kurzes Feedback bei jedem Tastendruck", store.vibrate, store::updateVibrate)
-            SwitchRow(Icons.Rounded.Repeat, "Tasten gedrückt halten", "Lautstärke, Kanal und Pfeile wiederholen sich", store.holdRepeat, store::updateHoldRepeat)
+            Section(stringResource(R.string.section_controls))
+            SwitchRow(Icons.Rounded.Vibration, stringResource(R.string.vibration), stringResource(R.string.vibration_sub), store.vibrate, store::updateVibrate)
+            SwitchRow(Icons.Rounded.Repeat, stringResource(R.string.hold_repeat), stringResource(R.string.hold_repeat_sub), store.holdRepeat, store::updateHoldRepeat)
 
-            Section("IR-Sender")
+            Section(stringResource(R.string.section_ir))
             InfoRow(Icons.Rounded.SettingsRemote,
-                if (tx.hasEmitter) "Vorhanden" else "Nicht vorhanden",
-                if (tx.hasEmitter) tx.frequencies.ifEmpty { "Frequenzen unbekannt" }
-                else "Dieses Handy hat keinen Infrarot-Sender. Freemote braucht z. B. ein Xiaomi-, Redmi- oder POCO-Handy mit IR.")
+                stringResource(if (tx.hasEmitter) R.string.ir_present else R.string.ir_absent),
+                if (tx.hasEmitter) tx.frequencies.ifEmpty { stringResource(R.string.ir_freq_unknown) }
+                else stringResource(R.string.ir_absent_sub))
 
-            Section("Über Freemote")
-            InfoRow(null, "Version ${appVersion(context)}", "TV-Fernbedienung über den IR-Blaster des Handys. Ohne Internet, ohne Werbung, ohne Konto.")
-            InfoRow(null, "IR-Codes", "Aus der Flipper-IRDB (Lucaslhm/Flipper-IRDB), gemeinfrei (CC0). Danke an alle, die Fernbedienungen aufgezeichnet haben.",
+            Section(stringResource(R.string.section_about))
+            InfoRow(null, stringResource(R.string.version, appVersion(context)), stringResource(R.string.about_text))
+            InfoRow(null, stringResource(R.string.ir_codes), stringResource(R.string.ir_codes_text),
                 onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, "https://github.com/Lucaslhm/Flipper-IRDB".toUri())) })
-            InfoRow(null, "Marken", "Samsung, LG, Sony, Philips, Panasonic, TCL, Hisense und Grundig sind Marken ihrer Inhaber. Freemote ist mit keinem Hersteller verbunden.")
+            InfoRow(null, stringResource(R.string.brands), stringResource(R.string.brands_text))
             Spacer(Modifier.height(32.dp))
         }
     }

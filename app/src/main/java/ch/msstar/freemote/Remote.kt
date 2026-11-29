@@ -1,5 +1,6 @@
 package ch.msstar.freemote
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -144,6 +145,7 @@ fun KeyArea(
     content: @Composable () -> Unit,
 ) {
     val enabled = ctl.has(key)
+    val desc = keyName(key)
     var pressed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val bg by animateColorAsState(if (pressed) pressedColor else color, tween(if (pressed) 40 else 220), label = "bg")
@@ -156,7 +158,7 @@ fun KeyArea(
             .background(bg)
             .semantics {
                 role = Role.Button
-                contentDescription = key.label
+                contentDescription = desc
                 if (enabled) onClick { ctl.tap(key); true } else disabled()
             }
             .pointerInput(key, enabled) {
@@ -236,7 +238,7 @@ private fun DeviceBar(
     ) {
         Box(Modifier.weight(1f)) {
             Row(
-                Modifier.clip(RoundedCornerShape(14.dp)).semanticsButton("Gerät wechseln") { open = true }
+                Modifier.clip(RoundedCornerShape(14.dp)).semanticsButton(stringResource(R.string.switch_device)) { open = true }
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -247,7 +249,7 @@ private fun DeviceBar(
                 Column(Modifier.weight(1f, fill = false)) {
                     Text(device.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${set.brand.name} · Code-Satz ${set.number}", style = MaterialTheme.typography.bodySmall, color = C.muted)
+                    Text(stringResource(R.string.brand_set, set.brand.name, set.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
                 }
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.Rounded.UnfoldMore, null, tint = C.muted, modifier = Modifier.size(20.dp))
@@ -259,7 +261,7 @@ private fun DeviceBar(
                         text = {
                             Column {
                                 Text(d.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${s.brand.name} · Satz ${s.number}", style = MaterialTheme.typography.bodySmall, color = C.muted)
+                                Text(stringResource(R.string.brand_set_short, s.brand.name, s.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
                             }
                         },
                         leadingIcon = { Icon(Icons.Rounded.Tv, null) },
@@ -268,14 +270,14 @@ private fun DeviceBar(
                     )
                 }
                 HorizontalDivider(color = C.outline)
-                DropdownMenuItem(text = { Text("Gerät hinzufügen") }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.add_device)) }, leadingIcon = { Icon(Icons.Rounded.Add, null) },
                     onClick = { open = false; onAddDevice() })
-                DropdownMenuItem(text = { Text("Geräte verwalten") }, leadingIcon = { Icon(Icons.Rounded.Devices, null) },
+                DropdownMenuItem(text = { Text(stringResource(R.string.manage_devices)) }, leadingIcon = { Icon(Icons.Rounded.Devices, null) },
                     onClick = { open = false; onDevices() })
             }
         }
         IrLamp(ctl)
-        IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, "Einstellungen", tint = C.muted) }
+        IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings), tint = C.muted) }
     }
 }
 
@@ -288,9 +290,10 @@ private fun IrLamp(ctl: RemoteController) {
         if (count > 0) { lit = true; delay(90); lit = false }
     }
     val c by animateColorAsState(if (lit) C.ir else C.outline, tween(if (lit) 20 else 260), label = "ir")
+    val desc = stringResource(if (ctl.hasEmitter) R.string.ir_ready else R.string.ir_missing)
     Box(
         Modifier.padding(horizontal = 10.dp).size(10.dp).clip(CircleShape).background(c)
-            .semantics { contentDescription = if (ctl.hasEmitter) "IR-Sender bereit" else "Kein IR-Sender" },
+            .semantics { contentDescription = desc },
     )
 }
 
@@ -300,7 +303,7 @@ private fun NoIrBanner() {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Info, null, tint = C.yellow)
             Spacer(Modifier.width(12.dp))
-            Text("Dieses Handy hat keinen IR-Sender. Die Tasten reagieren, senden aber nichts.",
+            Text(stringResource(R.string.no_ir_banner),
                 style = MaterialTheme.typography.bodyMedium, color = Color(0xFFF3E3C3))
         }
     }
@@ -314,21 +317,21 @@ private fun TopRow(ctl: RemoteController) {
                 KeyIcon(Icons.Rounded.PowerSettingsNew, Color.White, 30.dp)
             }
             Spacer(Modifier.height(6.dp))
-            Text("Ein/Aus", style = MaterialTheme.typography.labelSmall, color = C.muted)
+            Text(stringResource(R.string.lbl_power), style = MaterialTheme.typography.labelSmall, color = C.muted)
         }
-        RoundKey(Key.SOURCE, Icons.AutoMirrored.Rounded.Input, "Quelle", ctl)
-        RoundKey(Key.HOME, Icons.Rounded.Home, "Home", ctl)
-        RoundKey(Key.MENU, Icons.Rounded.Menu, "Menü", ctl)
+        RoundKey(Key.SOURCE, Icons.AutoMirrored.Rounded.Input, stringResource(R.string.lbl_source), ctl)
+        RoundKey(Key.HOME, Icons.Rounded.Home, stringResource(R.string.lbl_home), ctl)
+        RoundKey(Key.MENU, Icons.Rounded.Menu, stringResource(R.string.lbl_menu), ctl)
     }
 }
 
 @Composable
 private fun DpadSection(ctl: RemoteController) {
     Box(Modifier.fillMaxWidth().height(300.dp)) {
-        CornerKey(Key.INFO, Icons.Rounded.Info, "Info", ctl, Modifier.align(Alignment.TopStart))
-        CornerKey(Key.TOOLS, Icons.Rounded.Tune, "Optionen", ctl, Modifier.align(Alignment.TopEnd))
-        CornerKey(Key.BACK, Icons.AutoMirrored.Rounded.ArrowBack, "Zurück", ctl, Modifier.align(Alignment.BottomStart), labelTop = true)
-        CornerKey(Key.EXIT, Icons.AutoMirrored.Rounded.ExitToApp, "Beenden", ctl, Modifier.align(Alignment.BottomEnd), labelTop = true)
+        CornerKey(Key.INFO, Icons.Rounded.Info, stringResource(R.string.lbl_info), ctl, Modifier.align(Alignment.TopStart))
+        CornerKey(Key.TOOLS, Icons.Rounded.Tune, stringResource(R.string.lbl_options), ctl, Modifier.align(Alignment.TopEnd))
+        CornerKey(Key.BACK, Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.lbl_back), ctl, Modifier.align(Alignment.BottomStart), labelTop = true)
+        CornerKey(Key.EXIT, Icons.AutoMirrored.Rounded.ExitToApp, stringResource(R.string.lbl_exit), ctl, Modifier.align(Alignment.BottomEnd), labelTop = true)
         Box(
             Modifier.align(Alignment.Center).size(236.dp).clip(CircleShape).background(C.panel)
                 .border(1.dp, C.outline, CircleShape),
@@ -357,13 +360,13 @@ private fun CornerKey(key: Key, icon: ImageVector, label: String, ctl: RemoteCon
 @Composable
 private fun RockerRow(ctl: RemoteController) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Rocker("VOL", Key.VOL_UP, Icons.Rounded.Add, Key.VOL_DOWN, Icons.Rounded.Remove, ctl)
+        Rocker(stringResource(R.string.lbl_vol), Key.VOL_UP, Icons.Rounded.Add, Key.VOL_DOWN, Icons.Rounded.Remove, ctl)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            PillKey(Key.MUTE, Icons.AutoMirrored.Rounded.VolumeOff, "Stumm", ctl)
-            PillKey(Key.GUIDE, Icons.Rounded.CalendarViewDay, "Guide", ctl)
-            PillKey(Key.LIST, Icons.AutoMirrored.Rounded.List, "Liste", ctl)
+            PillKey(Key.MUTE, Icons.AutoMirrored.Rounded.VolumeOff, stringResource(R.string.lbl_mute), ctl)
+            PillKey(Key.GUIDE, Icons.Rounded.CalendarViewDay, stringResource(R.string.lbl_guide), ctl)
+            PillKey(Key.LIST, Icons.AutoMirrored.Rounded.List, stringResource(R.string.lbl_list), ctl)
         }
-        Rocker("CH", Key.CH_UP, Icons.Rounded.KeyboardArrowUp, Key.CH_DOWN, Icons.Rounded.KeyboardArrowDown, ctl)
+        Rocker(stringResource(R.string.lbl_ch), Key.CH_UP, Icons.Rounded.KeyboardArrowUp, Key.CH_DOWN, Icons.Rounded.KeyboardArrowDown, ctl)
     }
 }
 
@@ -394,7 +397,7 @@ private fun PillKey(key: Key, icon: ImageVector, label: String, ctl: RemoteContr
     }
 }
 
-private val tabs = listOf("Ziffern", "Medien", "Apps")
+private val tabs = listOf(R.string.tab_digits, R.string.tab_media, R.string.tab_apps)
 
 @Composable
 private fun ExtraTabs(store: Store, ctl: RemoteController) {
@@ -406,10 +409,10 @@ private fun ExtraTabs(store: Store, ctl: RemoteController) {
             val bg by animateColorAsState(if (sel) C.key else Color.Transparent, label = "tab")
             Box(
                 Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(20.dp)).background(bg)
-                    .semanticsButton(t, selected = sel) { store.updateTab(i) },
+                    .semanticsButton(stringResource(t), selected = sel) { store.updateTab(i) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(t, style = MaterialTheme.typography.labelLarge, color = if (sel) C.text else C.muted)
+                Text(stringResource(t), style = MaterialTheme.typography.labelLarge, color = if (sel) C.text else C.muted)
             }
         }
     }
@@ -436,9 +439,9 @@ private fun Digits(ctl: RemoteController) {
                             Key.PRE_CH -> KeyIcon(Icons.Rounded.History, size = 22.dp)
                             Key.TEXT -> Row(verticalAlignment = Alignment.CenterVertically) {
                                 KeyIcon(Icons.AutoMirrored.Rounded.Article, size = 20.dp); Spacer(Modifier.width(4.dp))
-                                Text("Text", style = MaterialTheme.typography.labelMedium)
+                                Text(stringResource(R.string.lbl_text), style = MaterialTheme.typography.labelMedium)
                             }
-                            else -> Text(k.label, fontSize = 22.sp, fontWeight = FontWeight.Medium)
+                            else -> Text(k.digit.orEmpty(), fontSize = 22.sp, fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -465,8 +468,8 @@ private fun Media(ctl: RemoteController) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PillKey(Key.SUBTITLE, Icons.Rounded.Subtitles, "Untertitel", ctl)
-            PillKey(Key.TEXT, Icons.AutoMirrored.Rounded.Article, "Teletext", ctl)
+            PillKey(Key.SUBTITLE, Icons.Rounded.Subtitles, stringResource(R.string.lbl_subtitles), ctl)
+            PillKey(Key.TEXT, Icons.AutoMirrored.Rounded.Article, stringResource(R.string.lbl_teletext), ctl)
         }
     }
 }
@@ -478,7 +481,7 @@ private fun Apps(ctl: RemoteController) {
         AppKey(Key.YOUTUBE, "YouTube", C.youtube, ctl)
         AppKey(Key.PRIME, "prime video", C.prime, ctl)
         if (!ctl.has(Key.NETFLIX) && !ctl.has(Key.YOUTUBE) && !ctl.has(Key.PRIME)) {
-            Text("Dieser Code-Satz hat keine App-Tasten.", style = MaterialTheme.typography.bodySmall, color = C.muted,
+            Text(stringResource(R.string.no_app_keys), style = MaterialTheme.typography.bodySmall, color = C.muted,
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
         }
     }
@@ -490,3 +493,7 @@ private fun AppKey(key: Key, label: String, color: Color, ctl: RemoteController)
         Text(label, color = color, fontWeight = FontWeight.Black, fontSize = 18.sp, letterSpacing = 0.5.sp)
     }
 }
+
+/** Name der Taste für TalkBack: Ziffern direkt, sonst aus den Sprachdateien. */
+@Composable
+fun keyName(key: Key): String = key.digit ?: stringResource(key.label)
