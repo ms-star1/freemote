@@ -82,7 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
-private enum class Step { Brand, Test, Auto, Failed, Name }
+private enum class Step { Brand, Mode, NetScan, NetPair, Test, Auto, Failed, Name }
 
 /**
  * Geräte-Assistent: Marke wählen, Code-Sätze durchprobieren (von Hand oder automatisch), benennen.
@@ -102,13 +102,18 @@ fun WizardScreen(
     var brandId by rememberSaveable { mutableStateOf(startSet?.brand?.id) }
     var index by rememberSaveable { mutableIntStateOf(startSet?.let { it.number - 1 } ?: 0) }
     var autoStopped by rememberSaveable { mutableStateOf(false) }
+    var cand by remember { mutableStateOf<NetCandidate?>(null) }
+    var link by remember { mutableStateOf<NetLink?>(null) }
     val brand = store.brands.firstOrNull { it.id == brandId }
 
     val back: (() -> Unit)? = when (step) {
         Step.Brand -> onClose
-        Step.Test, Step.Failed -> { { step = Step.Brand; autoStopped = false } }
+        Step.Mode -> { { step = Step.Brand } }
+        Step.NetScan -> { { step = Step.Mode } }
+        Step.NetPair -> { { step = Step.NetScan } }
+        Step.Test, Step.Failed -> { { step = if (editing != null) Step.Brand else Step.Mode; autoStopped = false } }
         Step.Auto -> { { step = Step.Test } }
-        Step.Name -> { { step = Step.Test } }
+        Step.Name -> { { step = if (link != null) Step.NetScan else Step.Test } }
     }
     if (back != null) androidx.activity.compose.BackHandler(onBack = back)
 
@@ -124,8 +129,13 @@ fun WizardScreen(
         AnimatedContent(step, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "step") { s ->
             when (s) {
                 Step.Brand -> BrandStep(store, firstRun) { b ->
-                    brandId = b.id; index = 0; autoStopped = false; step = Step.Test
+                    brandId = b.id; index = 0; autoStopped = false; link = null
+                    // Beim Neu-Suchen eines Code-Satzes gibt es nur IR
+                    step = if (editing != null) Step.Test else Step.Mode
                 }
+                Step.Mode -> ModeStep(ctl.hasEmitter, onIr = { step = Step.Test }, onWifi = { step = Step.NetScan })
+                Step.NetScan -> brand?.let { b -> NetScanStep(b) { c -> cand = c; link = null; step = Step.NetPair } }
+                Step.NetPair -> cand?.let { c -> NetPairStep(c, onBack = { step = Step.NetScan }) { l -> link = l; step = Step.Name } }
                 Step.Test -> brand?.let { b ->
                     TestStep(b, index, ctl, autoStopped,
                         onYes = { step = Step.Name },
@@ -140,13 +150,17 @@ fun WizardScreen(
                 }
                 Step.Failed -> FailedStep(onRetry = { index = 0; step = Step.Test }, onOtherBrand = { step = Step.Brand })
                 Step.Name -> brand?.let { b ->
+                    val l = link
                     NameStep(
-                        initial = editing?.name ?: store.suggestName(b),
-                        set = b.sets[index],
+                        initial = editing?.name ?: cand?.name?.takeIf { l != null && it.length > 3 && !it.startsWith("Android") }?.take(40) ?: store.suggestName(b),
+                        detail = if (l != null) stringResource(R.string.found_wifi, b.name, l.proto.label)
+                        else stringResource(R.string.found_detail, b.name, b.sets[index].number,
+                            pluralStringResource(R.plurals.n_keys, b.sets[index].keys.size, b.sets[index].keys.size)),
                         isEdit = editing != null,
                     ) { name ->
                         val setId = b.sets[index].id
-                        if (editing != null) { store.update(editing.id, name, setId); store.select(editing.id) } else store.add(name, setId)
+                        if (l != null) { store.add(name, b.sets.first().id, l) }
+                        else if (editing != null) { store.update(editing.id, name, setId); store.select(editing.id) } else store.add(name, setId)
                         onDone()
                     }
                 }
@@ -396,7 +410,7 @@ private fun FailedStep(onRetry: () -> Unit, onOtherBrand: () -> Unit) {
 }
 
 @Composable
-private fun NameStep(initial: String, set: CodeSet, isEdit: Boolean, onSave: (String) -> Unit) {
+private fun NameStep(initial: String, detail: String, isEdit: Boolean, onSave: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
         Spacer(Modifier.height(12.dp))
@@ -406,7 +420,7 @@ private fun NameStep(initial: String, set: CodeSet, isEdit: Boolean, onSave: (St
         Spacer(Modifier.height(16.dp))
         Text(stringResource(R.string.found), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.found_detail, set.brand.name, set.number, pluralStringResource(R.plurals.n_keys, set.keys.size, set.keys.size)), style = MaterialTheme.typography.bodyLarge, color = C.muted)
+        Text(detail, style = MaterialTheme.typography.bodyLarge, color = C.muted)
         Spacer(Modifier.height(28.dp))
         OutlinedTextField(
             value = name, onValueChange = { name = it.take(40) },

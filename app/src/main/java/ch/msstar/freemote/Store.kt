@@ -9,7 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import java.util.UUID
 
-data class Device(val id: String, val name: String, val setId: String)
+/** [net] = Steuerung über WLAN (dann ist [setId] nur ein Code-Satz der Marke, für den Markennamen). */
+data class Device(val id: String, val name: String, val setId: String, val net: NetLink? = null)
 
 /** Geräte und Einstellungen, gespeichert in SharedPreferences. */
 class Store(context: Context, val brands: List<Brand>) {
@@ -25,7 +26,11 @@ class Store(context: Context, val brands: List<Brand>) {
     init {
         prefs.getString("devices", "").orEmpty().lineSequence().filter { it.isNotBlank() }.forEach { line ->
             val f = line.split('\t')
-            if (f.size == 3 && f[2] in sets) devices += Device(f[0], f[1], f[2])
+            if (f.size >= 3 && f[2] in sets) {
+                val proto = f.getOrNull(3)?.let { NetProto.of(it) }
+                val net = if (proto != null && f.size >= 5) NetLink(proto, f[4], f.getOrElse(5) { "" }, f.getOrElse(6) { "" }) else null
+                devices += Device(f[0], f[1], f[2], net)
+            }
         }
         currentId = prefs.getString("current", null)?.takeIf { id -> devices.any { it.id == id } }
             ?: devices.firstOrNull()?.id
@@ -37,8 +42,8 @@ class Store(context: Context, val brands: List<Brand>) {
 
     fun select(id: String) { currentId = id; save() }
 
-    fun add(name: String, setId: String): Device {
-        val d = Device(UUID.randomUUID().toString(), clean(name), setId)
+    fun add(name: String, setId: String, net: NetLink? = null): Device {
+        val d = Device(UUID.randomUUID().toString(), clean(name), setId, net)
         devices += d
         currentId = d.id
         save()
@@ -49,6 +54,14 @@ class Store(context: Context, val brands: List<Brand>) {
         val i = devices.indexOfFirst { it.id == id }
         if (i < 0) return
         devices[i] = devices[i].copy(name = name?.let(::clean) ?: devices[i].name, setId = setId ?: devices[i].setId)
+        save()
+    }
+
+    /** Neuer Token/Schlüssel vom Fernseher (nach dem Koppeln). */
+    fun updateSecret(id: String, secret: String) {
+        val i = devices.indexOfFirst { it.id == id }
+        val link = devices.getOrNull(i)?.net ?: return
+        devices[i] = devices[i].copy(net = link.copy(secret = secret.replace(Regex("[\\t\\n\\r]"), "")))
         save()
     }
 
@@ -74,7 +87,10 @@ class Store(context: Context, val brands: List<Brand>) {
     private fun clean(name: String) = name.replace(Regex("[\\t\\n\\r]"), " ").trim().take(40).ifEmpty { "TV" }
 
     private fun save() = prefs.edit {
-        putString("devices", devices.joinToString("\n") { "${it.id}\t${it.name}\t${it.setId}" })
+        putString("devices", devices.joinToString("\n") { d ->
+            val base = "${d.id}\t${d.name}\t${d.setId}"
+            d.net?.let { "$base\t${it.proto.id}\t${it.host}\t${it.secret}\t${it.mac}" } ?: base
+        })
         putString("current", currentId)
     }
 }

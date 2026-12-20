@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.TRANSMIT_IR" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- WLAN-Steuerung: nur Verbindungen zum Fernseher im eigenen Heimnetz, nichts geht ins Internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-feature android:name="android.hardware.consumerir" android:required="false" />
     <!-- Hochformat wie eine echte Fernbedienung. Ab Android 16 auf Tablets ignoriert, Layout passt trotzdem. -->
     <application

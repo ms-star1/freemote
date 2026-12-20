@@ -2,10 +2,10 @@
 
 [🇬🇧 English](README.md) · 🇩🇪 **Deutsch**
 
-**[⬇ APK herunterladen (v1.1.0)](https://github.com/ms-star1/freemote/releases/download/v1.1.0/freemote-v1.1.0.apk)** · [alle Versionen](https://github.com/ms-star1/freemote/releases)
+**[⬇ APK herunterladen (v1.2.0)](https://github.com/ms-star1/freemote/releases/download/v1.2.0/freemote-v1.2.0.apk)** · [alle Versionen](https://github.com/ms-star1/freemote/releases)
 
-TV-Fernbedienung fürs Handy über den eingebauten **Infrarot-Sender (IR-Blaster)**.
-Gemacht für Handys mit IR, z. B. Xiaomi, Redmi und POCO. Ohne Internet, ohne Werbung, ohne Konto.
+TV-Fernbedienung fürs Handy: über den eingebauten **Infrarot-Sender (IR-Blaster)** oder, neu in 1.2, über das **WLAN** (kein IR-Sender nötig).
+Gemacht für Handys mit IR, z. B. Xiaomi, Redmi und POCO. Nichts verlässt dein Heimnetz, keine Werbung, kein Konto.
 Die App spricht Deutsch und Englisch und folgt der Handysprache.
 
 <p>
@@ -36,6 +36,13 @@ Die App spricht Deutsch und Englisch und folgt der Handysprache.
 - Code-Daten: `app/src/main/assets/codes.txt`, erzeugt mit
   `tools/fetch_irdb.sh /tmp/irdb && python3 tools/gen_codes.py /tmp/irdb`.
   Fernbedienungen mit gleichem Ein/Aus-Signal bilden einen Code-Satz. Pro Taste gilt das Signal, das die meisten dieser Fernbedienungen nutzen.
+
+## WLAN-Steuerung (neu in 1.2)
+Im Assistenten «WLAN» wählen: Freemote durchsucht das Heimnetz (/24) nach Fernsehern, erkennt das Protokoll und koppelt.
+- **Samsung** (Tizen, ab 2016): an einem echten TV getestet. Beim ersten Mal die Verbindung am TV erlauben.
+- **LG webOS, Sony Bravia, Philips (JointSpace), Panasonic Viera, Roku TV, Android TV / Google TV** (Sony, Philips, TCL, Hisense, Grundig ...): nach den Protokollbeschreibungen gebaut, **noch nicht an echten Fernsehern getestet**. Sony braucht einen am TV gesetzten Pre-Shared Key, Android TV zeigt einen Code mit 6 Zeichen.
+- Einschalten aus dem Standby per Wake-on-LAN, wo die MAC-Adresse bekannt ist. Neuere Philips-/Panasonic-Modelle mit verschlüsselter Steuerung und Hisense VIDAA gehen nicht.
+- Berechtigungen: `INTERNET` (nur für Verbindungen zum TV im eigenen LAN) und ab Android 17 `ACCESS_LOCAL_NETWORK`.
 
 ## Grenzen
 - Handy-IR-Sender können nur **senden**, nicht empfangen. Eine vorhandene Fernbedienung einlernen geht deshalb nicht.

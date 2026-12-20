@@ -2,10 +2,10 @@
 
 🇬🇧 **English** · [🇩🇪 Deutsch](README.de.md)
 
-**[⬇ Download APK (v1.1.0)](https://github.com/ms-star1/freemote/releases/download/v1.1.0/freemote-v1.1.0.apk)** · [all releases](https://github.com/ms-star1/freemote/releases)
+**[⬇ Download APK (v1.2.0)](https://github.com/ms-star1/freemote/releases/download/v1.2.0/freemote-v1.2.0.apk)** · [all releases](https://github.com/ms-star1/freemote/releases)
 
-A TV remote for Android phones with a built-in **infrared emitter (IR blaster)**, such as Xiaomi, Redmi and POCO.
-No internet, no ads, no account. The app is available in English and German and follows your phone's language.
+A TV remote for Android phones: via the built-in **infrared emitter (IR blaster)** (Xiaomi, Redmi, POCO) or, new in 1.2, over **Wi-Fi** (no IR emitter needed).
+Nothing leaves your home network, no ads, no account. The app is available in English and German and follows your phone's language.
 
 <p>
   <img src="docs/remote.png" width="260" alt="Remote">
@@ -35,6 +35,13 @@ No internet, no ads, no account. The app is available in English and German and 
 - Code data: `app/src/main/assets/codes.txt`, generated with
   `tools/fetch_irdb.sh /tmp/irdb && python3 tools/gen_codes.py /tmp/irdb`.
   Remotes that share the same power signal form one code set. For each button, the signal used by most of those remotes wins.
+
+## Wi-Fi control (new in 1.2)
+Choose "Wi-Fi" in the setup wizard: Freemote scans your home network (/24) for TVs, detects the protocol and pairs.
+- **Samsung** (Tizen, 2016+): tested on a real TV. Allow the connection on the TV the first time.
+- **LG webOS, Sony Bravia, Philips (JointSpace), Panasonic Viera, Roku TV, Android TV / Google TV** (Sony, Philips, TCL, Hisense, Grundig ...): implemented from the protocol descriptions, **not tested on real TVs yet**. Sony needs a Pre-Shared Key set on the TV, Android TV shows a 6-character code.
+- Power-on from standby uses Wake-on-LAN where the MAC address is known. Newer Philips/Panasonic models with encrypted control and Hisense VIDAA are not supported.
+- Permissions: `INTERNET` (only used for connections to the TV in your LAN) and, on Android 17, `ACCESS_LOCAL_NETWORK`.
 
 ## Limitations
 - Phone IR emitters can only **send**, not receive, so learning codes from an existing remote is not possible.

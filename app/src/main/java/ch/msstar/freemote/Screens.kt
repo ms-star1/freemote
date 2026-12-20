@@ -155,7 +155,7 @@ private fun DeviceCard(store: Store, d: Device, onRename: () -> Unit, onChangeSe
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(d.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(R.string.brand_set, set.brand.name, set.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
+                Text(deviceLabel(d, set), style = MaterialTheme.typography.bodySmall, color = C.muted)
             }
             if (selected) Icon(Icons.Rounded.CheckCircle, stringResource(R.string.active), tint = C.accent)
             Box {
@@ -163,7 +163,7 @@ private fun DeviceCard(store: Store, d: Device, onRename: () -> Unit, onChangeSe
                 DropdownMenu(menu, { menu = false }, containerColor = C.panel) {
                     DropdownMenuItem(text = { Text(stringResource(R.string.rename)) }, leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text(stringResource(R.string.change_code_set)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
+                    if (d.net == null) DropdownMenuItem(text = { Text(stringResource(R.string.change_code_set)) }, leadingIcon = { Icon(Icons.Rounded.Tune, null) },
                         onClick = { menu = false; onChangeSet() })
                     DropdownMenuItem(text = { Text(stringResource(R.string.delete), color = C.power) }, leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = C.power) },
                         onClick = { menu = false; onDelete() })

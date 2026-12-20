@@ -97,22 +97,49 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-/** Verbindet Tasten mit Sender, Vibration und der Sende-Anzeige. */
+/** Verbindet Tasten mit Sender (IR oder WLAN), Vibration und der Sende-Anzeige. */
 class RemoteController(
     private val tx: Transmitter,
     private val store: Store,
     private val scope: CoroutineScope,
 ) {
     var set: CodeSet? by mutableStateOf(null)
+    /** Treiber des aktuellen Geräts, wenn es per WLAN gesteuert wird. */
+    var driver: TvDriver? by mutableStateOf(null); private set
+    private var driverFor: String? = null
+    /** Letzter WLAN-Versuch ist fehlgeschlagen (Fernseher aus, anderes WLAN ...). */
+    var netError by mutableStateOf(false); private set
     /** Zählt hoch bei jedem gesendeten Rahmen (für die IR-Lampe). */
     var sendCount by mutableIntStateOf(0); private set
     val hasEmitter get() = tx.hasEmitter
 
-    fun has(key: Key) = set?.signal(key) != null
+    /** Stellt auf das aktuelle Gerät um; baut bei WLAN-Geräten den Treiber auf und verbindet schon vorab. */
+    fun bind(device: Device) {
+        val key = device.id + "|" + device.net?.proto + device.net?.host
+        if (key == driverFor) return
+        driverFor = key
+        driver?.close()
+        netError = false
+        val link = device.net
+        driver = link?.let { l ->
+            NetDrivers.create(l).also { d ->
+                d.onSecret = { store.updateSecret(device.id, it) }
+                scope.launch { runCatching { d.connect() } }
+            }
+        }
+    }
 
-    /** Tippen: neues Toggle-Bit, Vibration, einmal senden. */
-    fun tap(key: Key, codeSet: CodeSet? = set) {
-        val sig = codeSet?.signal(key) ?: return
+    fun has(key: Key) = driver?.supports(key) ?: (set?.signal(key) != null)
+
+    /** Tippen: neues Toggle-Bit, Vibration, einmal senden. Mit [codeSet] immer IR (Assistent). */
+    fun tap(key: Key, codeSet: CodeSet? = null) {
+        val d = if (codeSet == null) driver else null
+        if (d != null) {
+            if (store.vibrate) tx.buzz(key == Key.POWER)
+            scope.launch { if (d.send(key)) { sendCount++; netError = false } else netError = true }
+            return
+        }
+        val sig = (codeSet ?: set)?.signal(key) ?: return
         tx.newPress()
         if (store.vibrate) tx.buzz(key == Key.POWER)
         scope.launch { if (tx.send(sig)) sendCount++ }
@@ -120,8 +147,17 @@ class RemoteController(
 
     /** Gedrückthalten: gleiches Toggle-Bit, wiederholt senden. */
     suspend fun repeatWhileHeld(key: Key) {
-        val sig = set?.signal(key) ?: return
         if (!key.repeat || !store.holdRepeat) return
+        val d = driver
+        if (d != null) {
+            delay(420)
+            while (scope.isActive) {
+                if (d.send(key)) sendCount++ else { netError = true; return }
+                delay(120)
+            }
+            return
+        }
+        val sig = set?.signal(key) ?: return
         delay(420)
         while (scope.isActive) {
             if (tx.send(sig)) sendCount++ else delay(120)
@@ -202,6 +238,7 @@ fun RemoteScreen(
     val device = store.current ?: return
     val set = store.setOf(device)
     ctl.set = set
+    ctl.bind(device)
     Column(Modifier.fillMaxSize().background(C.bg)) {
         DeviceBar(store, device, set, ctl, onDevices, onAddDevice, onSettings)
         Column(
@@ -212,7 +249,7 @@ fun RemoteScreen(
                 .navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (!ctl.hasEmitter) NoIrBanner()
+            if (device.net == null) { if (!ctl.hasEmitter) NoIrBanner() } else NetBanners(ctl)
             Spacer(Modifier.height(12.dp))
             TopRow(ctl)
             Spacer(Modifier.height(18.dp))
@@ -249,7 +286,7 @@ private fun DeviceBar(
                 Column(Modifier.weight(1f, fill = false)) {
                     Text(device.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.brand_set, set.brand.name, set.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
+                    Text(deviceLabel(device, set), style = MaterialTheme.typography.bodySmall, color = C.muted)
                 }
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.Rounded.UnfoldMore, null, tint = C.muted, modifier = Modifier.size(20.dp))
@@ -261,7 +298,7 @@ private fun DeviceBar(
                         text = {
                             Column {
                                 Text(d.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(stringResource(R.string.brand_set_short, s.brand.name, s.number), style = MaterialTheme.typography.bodySmall, color = C.muted)
+                                Text(deviceLabel(d, s, short = true), style = MaterialTheme.typography.bodySmall, color = C.muted)
                             }
                         },
                         leadingIcon = { Icon(Icons.Rounded.Tv, null) },
@@ -290,11 +327,46 @@ private fun IrLamp(ctl: RemoteController) {
         if (count > 0) { lit = true; delay(90); lit = false }
     }
     val c by animateColorAsState(if (lit) C.ir else C.outline, tween(if (lit) 20 else 260), label = "ir")
-    val desc = stringResource(if (ctl.hasEmitter) R.string.ir_ready else R.string.ir_missing)
+    val desc = stringResource(if (ctl.driver != null) R.string.wlan_ready else if (ctl.hasEmitter) R.string.ir_ready else R.string.ir_missing)
     Box(
         Modifier.padding(horizontal = 10.dp).size(10.dp).clip(CircleShape).background(c)
             .semantics { contentDescription = desc },
     )
+}
+
+/** "Samsung · Code-Satz 2" bzw. "Samsung · WLAN". */
+@Composable
+fun deviceLabel(d: Device, set: CodeSet, short: Boolean = false): String = when {
+    d.net != null -> stringResource(R.string.brand_wlan, set.brand.name)
+    short -> stringResource(R.string.brand_set_short, set.brand.name, set.number)
+    else -> stringResource(R.string.brand_set, set.brand.name, set.number)
+}
+
+/** Hinweise für WLAN-Geräte: fehlende Netzwerk-Berechtigung (Android 17) und Fernseher nicht erreichbar. */
+@Composable
+private fun NetBanners(ctl: RemoteController) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var granted by remember { mutableStateOf(localNetworkGranted(context)) }
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted = it }
+    if (!granted) {
+        Surface(color = Color(0xFF3A2A12), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Column(Modifier.padding(14.dp)) {
+                Text(stringResource(R.string.local_net_needed), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFF3E3C3))
+                androidx.compose.material3.TextButton(onClick = { launcher.launch(LOCAL_NETWORK_PERMISSION) }) {
+                    Text(stringResource(R.string.allow))
+                }
+            }
+        }
+    } else if (ctl.netError) {
+        Surface(color = Color(0xFF3A2A12), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Info, null, tint = C.yellow)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.tv_unreachable), style = MaterialTheme.typography.bodyMedium, color = Color(0xFFF3E3C3))
+            }
+        }
+    }
 }
 
 @Composable

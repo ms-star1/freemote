@@ -15,8 +15,8 @@ android {
         applicationId = "ch.msstar.freemote"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     buildTypes {
@@ -51,4 +51,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons)
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }
